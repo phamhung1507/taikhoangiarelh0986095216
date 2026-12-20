@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Tập Sinh Học 12 — Web Quiz Tương Tác</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Inline genotype fraction styling (e.g., AB/ab) */
+    .geno {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      font-size: 0.88em;
+      font-weight: 600;
+      margin: 0 2px;
+      padding: 0 2px;
+    }
+    .geno > span:first-child {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px 3px;
+    }
+    .geno > span:last-child {
+      padding: 1px 3px 0 3px;
+    }
+    /* Custom scrollbar for sidebar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(16, 185, 129, 0.3);
+      border-radius: 9999px;
+    }
+    .dark .custom-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(52, 211, 153, 0.25);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
+            <!-- DNA Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">Sinh Học 12</h1>
+            <p class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">Phiếu học tập &amp; Trắc nghiệm tương tác</p>
+          </div>
+        </div>
+
+        <!-- Mode Switcher -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+          <button id="btnModePractice" onclick="setMode('practice')" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all">
+            Ôn tập (Xem ngay)
+          </button>
+          <button id="btnModeExam" onclick="setMode('exam')" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all">
+            Thi thử (Chấm cuối)
+          </button>
+        </div>
+
+        <!-- Right Controls: Timer, Mobile Nav, Dark Mode -->
+        <div class="flex items-center gap-2">
+          <!-- Exam Timer -->
+          <div id="examTimerBox" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700/50 text-amber-700 dark:text-amber-300 font-mono text-sm font-bold">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="timerDisplay">00:00</span>
+          </div>
+
+          <!-- Mobile Drawer Trigger -->
+          <button onclick="toggleMobileDrawer(true)" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <span>Bảng câu</span>
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button id="btnDarkMode" onclick="toggleDarkMode()" aria-label="Chuyển chế độ sáng/tối" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+            <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3 flex items-center gap-3">
+        <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="progressText" class="text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">0 / 54 câu</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-6 flex flex-col lg:flex-row gap-6 items-start">
+
+    <!-- LEFT: QUESTIONS AREA -->
+    <main class="w-full lg:flex-1 min-w-0">
+
+      <!-- Result Banner (Shown after submitting in Exam mode) -->
+      <div id="examResultBanner" class="hidden mb-6 p-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/20">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold mb-1.5">Kết quả bài thi thử</span>
+            <h2 class="text-2xl font-extrabold" id="resultScoreText">Đúng 0 / 54 câu</h2>
+            <p class="text-emerald-100 text-sm mt-1" id="resultDetailText">Thời gian làm bài: 00:00</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setFilter('wrong')" class="px-4 py-2 rounded-xl bg-white text-emerald-700 font-bold text-sm hover:bg-emerald-50 transition shadow-sm">
+              Xem các câu sai
+            </button>
+            <button onclick="openConfirmModal('reset')" class="px-4 py-2 rounded-xl bg-emerald-800/60 hover:bg-emerald-800 text-white font-semibold text-sm border border-white/20 transition">
+              Làm lại đề
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Action Toolbar -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- Section Filters -->
+          <div class="flex flex-wrap items-center gap-1.5" id="filterBar">
+            <button data-filter="all" onclick="setFilter('all')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition">Tất cả (54)</button>
+            <button data-filter="part1" onclick="setFilter('part1')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition">Phần I (40)</button>
+            <button data-filter="part2" onclick="setFilter('part2')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition">Phần II (6 Đ/S)</button>
+            <button data-filter="part3" onclick="setFilter('part3')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition">Phần III (8 TLN)</button>
+            <button data-filter="wrong" onclick="setFilter('wrong')" class="filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition">Chỉ xem câu sai</button>
+          </div>
+
+          <!-- Utility Actions -->
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="shuffleQuestions()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:bg-emerald-900/30 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Trộn câu hỏi
+            </button>
+            <button onclick="openConfirmModal('reset')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/40 border border-rose-200 dark:border-rose-800/50 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              Làm lại từ đầu
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="questionsContainer" class="space-y-5"></div>
+
+      <!-- Empty state for "Chỉ xem câu sai" -->
+      <div id="emptyState" class="hidden text-center py-14 px-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
+        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 dark:text-white">Không có câu sai nào!</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Bạn chưa làm sai câu nào hoặc chưa nộp bài trong chế độ Thi thử.</p>
+        <button onclick="setFilter('all')" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+          Quay lại tất cả câu hỏi
+        </button>
+      </div>
+
+      <!-- Bottom Submit Bar for Exam Mode -->
+      <div id="bottomExamBar" class="hidden mt-8 p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <p class="font-bold text-slate-800 dark:text-white">Sẵn sàng nộp bài?</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Hệ thống sẽ chấm điểm toàn bộ 3 phần và hiển thị lời giải chi tiết.</p>
+        </div>
+        <button onclick="openConfirmModal('submit')" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
+          Nộp bài &amp; Chấm điểm
+        </button>
+      </div>
+    </main>
+
+    <!-- RIGHT: DESKTOP NAVIGATION SIDEBAR -->
+    <aside class="hidden lg:block w-80 shrink-0 sticky top-24">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-sm text-slate-800 dark:text-white">Bảng điều hướng</h2>
+          <span id="sidebarStats" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">0/54</span>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-slate-500 dark:text-slate-400 mb-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 inline-block"></span>Chưa làm</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span>Đã chọn</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>Đúng</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>Sai</span>
+        </div>
+
+        <!-- Nav Grid Container -->
+        <div id="desktopNavGrid" class="max-h-[60vh] overflow-y-auto custom-scroll pr-1 space-y-4"></div>
+
+        <!-- Sidebar Submit Button (Exam Mode) -->
+        <div id="sidebarSubmitWrap" class="hidden mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <button onclick="openConfirmModal('submit')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
+            Nộp bài ngay
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- MOBILE NAVIGATION DRAWER -->
+  <div id="mobileDrawer" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="toggleMobileDrawer(false)"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white dark:bg-slate-900 shadow-2xl flex flex-col">
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="font-bold text-slate-900 dark:text-white">Bảng điều hướng câu hỏi</h2>
+        <button onclick="toggleMobileDrawer(false)" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 flex-1 overflow-y-auto custom-scroll">
+        <div id="mobileNavGrid" class="space-y-4"></div>
+      </div>
+      <div id="mobileSubmitWrap" class="hidden p-4 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="toggleMobileDrawer(false); openConfirmModal('submit')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-sm">
+          Nộp bài &amp; Chấm điểm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION MODAL (No browser alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeConfirmModal()"></div>
+    <div class="relative bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <h3 id="modalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Xác nhận</h3>
+      <p id="modalMessage" class="text-sm text-slate-600 dark:text-slate-300 mt-2"></p>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          Hủy
+        </button>
+        <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-600 text-white text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SVG DIAGRAM FOR QUESTION 36 (OPERON LAC)
+    // =========================================================================
+    const OPERON_LAC_SVG = `
+      <div class="my-4 p-3 sm:p-4 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
+        <svg viewBox="0 0 820 205" class="w-full min-w-[540px] max-w-[760px] mx-auto block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ cấu trúc operon lac và gene điều hòa ở vi khuẩn E. coli">
+          <!-- Main DNA backbone lines -->
+          <line x1="15" y1="102" x2="50" y2="102" stroke="currentColor" class="text-slate-800 dark:text-slate-200" stroke-width="3" />
+          <line x1="275" y1="102" x2="310" y2="102" stroke="currentColor" class="text-slate-800 dark:text-slate-200" stroke-width="3" />
+          <!-- Break symbol // -->
+          <line x1="305" y1="126" x2="322" y2="78" stroke="currentColor" class="text-slate-800 dark:text-slate-200" stroke-width="3" />
+          <line x1="319" y1="126" x2="336" y2="78" stroke="currentColor" class="text-slate-800 dark:text-slate-200" stroke-width="3" />
+          <line x1="330" y1="102" x2="365" y2="102" stroke="currentColor" class="text-slate-800 dark:text-slate-200" stroke-width="3" />
+          <line x1="775" y1="102" x2="805" y2="102" stroke="currentColor" class="text-slate-800 dark:text-slate-200" stroke-width="3" />
+
+          <!-- Top Bracket (1) -->
+          <path d="M 50 66 L 50 56 L 162.5 56 L 162.5 48 L 162.5 56 L 275 56 L 275 66" fill="none" stroke="currentColor" class="text-slate-700 dark:text-slate-300" stroke-width="1.8" />
+          <text x="162.5" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" class="text-slate-900 dark:text-white">(1)</text>
+
+          <!-- Top Bracket (2) -->
+          <path d="M 365 66 L 365 56 L 407.5 56 L 407.5 48 L 407.5 56 L 450 56 L 450 66" fill="none" stroke="currentColor" class="text-slate-700 dark:text-slate-300" stroke-width="1.8" />
+          <text x="407.5" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" class="text-slate-900 dark:text-white">(2)</text>
+
+          <!-- Top Bracket (3) -->
+          <path d="M 450 66 L 450 56 L 492.5 56 L 492.5 48 L 492.5 56 L 535 56 L 535 66" fill="none" stroke="currentColor" class="text-slate-700 dark:text-slate-300" stroke-width="1.8" />
+          <text x="492.5" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" class="text-slate-900 dark:text-white">(3)</text>
+
+          <!-- Top Bracket (4) -->
+          <path d="M 535 66 L 535 56 L 655 56 L 655 48 L 655 56 L 775 56 L 775 66" fill="none" stroke="currentColor" class="text-slate-700 dark:text-slate-300" stroke-width="1.8" />
+          <text x="655" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="currentColor" class="text-slate-900 dark:text-white">(4)</text>
+
+          <!-- Block (1): P_I and lacI -->
+          <rect x="50" y="74" width="78" height="56" fill="#e2e8f0" stroke="#1e293b" stroke-width="2" />
+          <text x="89" y="108" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">P<tspan dy="5" font-size="13">I</tspan></text>
+
+          <rect x="128" y="74" width="147" height="56" fill="#dbeafe" stroke="#1e293b" stroke-width="2" />
+          <text x="201.5" y="108" text-anchor="middle" font-size="20" font-weight="700" font-style="italic" fill="#0f172a">lacI</text>
+
+          <!-- Block (2): P_lac -->
+          <rect x="365" y="74" width="85" height="56" fill="#e2e8f0" stroke="#1e293b" stroke-width="2" />
+          <text x="407.5" y="108" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">P<tspan dy="5" font-size="13" font-style="italic">lac</tspan></text>
+
+          <!-- Block (3): O -->
+          <rect x="450" y="74" width="85" height="56" fill="#fee2e2" stroke="#1e293b" stroke-width="2" />
+          <text x="492.5" y="109" text-anchor="middle" font-size="21" font-weight="800" fill="#0f172a">O</text>
+
+          <!-- Block (4): lacZ, lacY, lacA -->
+          <rect x="535" y="74" width="80" height="56" fill="#dcfce7" stroke="#1e293b" stroke-width="2" />
+          <text x="575" y="108" text-anchor="middle" font-size="19" font-weight="700" font-style="italic" fill="#0f172a">lacZ</text>
+
+          <rect x="615" y="74" width="80" height="56" fill="#dcfce7" stroke="#1e293b" stroke-width="2" />
+          <text x="655" y="108" text-anchor="middle" font-size="19" font-weight="700" font-style="italic" fill="#0f172a">lacY</text>
+
+          <rect x="695" y="74" width="80" height="56" fill="#dcfce7" stroke="#1e293b" stroke-width="2" />
+          <text x="735" y="108" text-anchor="middle" font-size="19" font-weight="700" font-style="italic" fill="#0f172a">lacA</text>
+
+          <!-- Bottom Bracket: Operon lac -->
+          <path d="M 365 140 L 365 152 L 570 152 L 570 162 L 570 152 L 775 152 L 775 140" fill="none" stroke="currentColor" class="text-slate-700 dark:text-slate-300" stroke-width="1.8" />
+          <text x="570" y="186" text-anchor="middle" font-size="18" font-weight="700" font-style="italic" fill="currentColor" class="text-slate-900 dark:text-white">Operon lac</text>
+        </svg>
+        <p class="text-center text-xs italic text-slate-500 dark:text-slate-400 mt-2">Hình 1. Sơ đồ cấu trúc operon lac và gene điều hòa ở vi khuẩn E. coli</p>
+      </div>
+    `;
+
+    // Helper to format genotype fractions cleanly
+    const G = (top, bot) => `<span class="geno"><span>${top}</span><span>${bot}</span></span>`;
+
+    // =========================================================================
+    // 2. COMPLETE QUESTION BANK (100% OF ALL 54 QUESTIONS)
+    // =========================================================================
+    const RAW_QUESTIONS = [
+      // ===================== PHẦN I: 40 CÂU MCQ =====================
+      {
+        id: 'p1_1', part: 'part1', num: 1, type: 'mcq',
+        text: 'Ở sinh vật, quá trình tổng hợp mạch DNA bổ sung (cDNA) từ khuôn mẫu RNA nhờ enzyme reverse transcriptase được gọi là',
+        options: ['tái bản DNA.', 'phiên mã ngược.', 'dịch mã.', 'nhân đôi RNA.'],
+        answer: 1,
+        explanation: 'Phiên mã ngược là quá trình tổng hợp DNA (cDNA) từ khuôn RNA nhờ enzyme phiên mã ngược (reverse transcriptase).'
+      },
+      {
+        id: 'p1_2', part: 'part1', num: 2, type: 'mcq',
+        text: 'Thành tựu nào sau đây là ứng dụng của cơ chế điều hoà biểu hiện gene trong thực tiễn?',
+        options: [
+          'Sử dụng thuốc làm ức chế biểu hiện của một số gene gây tăng sinh bất thường ở tế bào ung thư.',
+          'Sử dụng tia X chiếu vào hạt giống để tạo các dòng đột biến đa bội có quả không hạt.',
+          'Lai hai loài thực vật khác nhau rồi xử lí colchicine để tạo thể song nhị bội hữu thụ.',
+          'Nuôi cấy hạt phấn đơn bội trong ống nghiệm rồi gây lưỡng bội hoá tạo dòng thuần chủng.'
+        ],
+        answer: 0,
+        explanation: 'Ức chế biểu hiện gene gây tăng sinh bất thường ở tế bào ung thư là ứng dụng trực tiếp của điều hòa biểu hiện gene trong y học.'
+      },
+      {
+        id: 'p1_3', part: 'part1', num: 3, type: 'mcq',
+        text: 'Trong thí nghiệm nghiên cứu operon <i>lac</i> ở vi khuẩn <i>Escherichia coli</i>, một chủng vi khuẩn bị đột biến khiến protein ức chế (do gene <i>lacI</i> mã hoá) mất khả năng liên kết với allolactose (đồng phân của lactose), nhưng vẫn liên kết bình thường với vùng vận hành (O). Khi nuôi cấy chủng vi khuẩn này trong môi trường có lactose làm nguồn carbon duy nhất, hiện tượng nào sau đây sẽ xảy ra?',
+        options: [
+          'Các gene cấu trúc <i>lacZ, lacY, lacA</i> được phiên mã liên tục với tốc độ cao.',
+          'Gene điều hoà <i>lacI</i> ngừng phiên mã do lactose ức chế trực tiếp vùng khởi động của nó.',
+          'RNA polymerase bám chặt vào vùng vận hành (O) và chỉ phiên mã riêng gene <i>lacZ</i>.',
+          'Protein ức chế luôn bám vào vùng vận hành (O) khiến các gene cấu trúc không được phiên mã.'
+        ],
+        answer: 3,
+        explanation: 'Do protein ức chế không liên kết được với allolactose nên nó không bị bất hoạt mà luôn bám vào vùng vận hành (O), ngăn cản phiên mã các gene cấu trúc.'
+      },
+      {
+        id: 'p1_4', part: 'part1', num: 4, type: 'mcq',
+        text: 'Tập hợp tất cả các phân tử DNA (vật chất di truyền) có trong tế bào của một sinh vật được gọi là',
+        options: ['bộ nhiễm sắc thể đơn bội.', 'hệ gene (genome).', 'nhóm gene liên kết.', 'vốn gene của quần thể.'],
+        answer: 1,
+        explanation: 'Hệ gene (genome) là tập hợp tất cả vật chất di truyền (DNA) trong tế bào của một sinh vật.'
+      },
+      {
+        id: 'p1_5', part: 'part1', num: 5, type: 'mcq',
+        text: 'Một đoạn mạch gốc của gene cấu trúc bị đột biến điểm làm thay đổi một bộ ba mã hoá amino acid trên mRNA từ 5\'-UGG-3\' (mã hoá Tryptophan) thành 5\'-UGA-3\' (bộ ba kết thúc). Nhận định nào sau đây đúng về hậu quả của đột biến này?',
+        options: [
+          'Chuỗi polypeptide do gene đột biến tổng hợp có chiều dài ngắn hơn so với chuỗi polypeptide bình thường.',
+          'Đột biến làm thay đổi toàn bộ các amino acid tính từ vị trí đột biến đến cuối chuỗi polypeptide.',
+          'Đột biến thuộc dạng đồng nghĩa nên không làm thay đổi cấu trúc bậc 1 của protein.',
+          'Tổng số nucleotide của gene đột biến giảm đi 3 cặp so với gene ban đầu.'
+        ],
+        answer: 0,
+        explanation: 'Đây là đột biến vô nghĩa (xuất hiện sớm mã kết thúc UGA), làm quá trình dịch mã dừng sớm nên chuỗi polypeptide ngắn hơn bình thường.'
+      },
+      {
+        id: 'p1_6', part: 'part1', num: 6, type: 'mcq',
+        text: 'Trong quy trình tạo sinh vật biến đổi gene bằng công nghệ DNA tái tổ hợp, bước nào sau đây nhằm đưa phân tử DNA tái tổ hợp vào tế bào nhận (như vi khuẩn <i>E. coli</i>)?',
+        options: [
+          'Phân lập gene cần chuyển từ tế bào cho.',
+          'Cắt DNA cho và vector bằng cùng một loại enzyme cắt giới hạn.',
+          'Xử lí tế bào vi khuẩn bằng dung dịch CaCl<sub>2</sub> hoặc xung điện để làm giãn màng sinh chất.',
+          'Tạo liên kết phosphodiester giữa gene cần chuyển và plasmid nhờ enzyme ligase.'
+        ],
+        answer: 2,
+        explanation: 'Dùng dung dịch CaCl<sub>2</sub> hoặc xung điện giúp làm giãn màng sinh chất tế bào vi khuẩn để DNA tái tổ hợp dễ dàng đi vào bên trong.'
+      },
+      {
+        id: 'p1_7', part: 'part1', num: 7, type: 'mcq',
+        text: 'Trong cấu trúc của một nhiễm sắc thể ở sinh vật nhân thực, vùng nào sau đây có vai trò bảo vệ đầu tận cùng của nhiễm sắc thể, ngăn các nhiễm sắc thể dính vào nhau và chống sự rút ngắn DNA quá mức sau mỗi lần tái bản?',
+        options: ['Tâm động (centromere).', 'Trình tự khởi đầu tái bản DNA.', 'Đầu mút (telomere).', 'Sợi chất nhiễm sắc ở kì trung gian.'],
+        answer: 2,
+        explanation: 'Đầu mút (telomere) có vai trò bảo vệ NST và ngăn các NST dính vào nhau.'
+      },
+      {
+        id: 'p1_8', part: 'part1', num: 8, type: 'mcq',
+        text: 'Khi quan sát tiêu bản quá trình phân bào bình thường ở một loài sinh vật lưỡng bội, người ta thấy tại kì giữa có các cặp nhiễm sắc thể kép tương đồng xếp thành hai hàng trên mặt phẳng xích đạo của thoi phân bào. Quá trình đang được quan sát là',
+        options: ['nguyên phân.', 'giảm phân I.', 'giảm phân II.', 'phân đôi ở vi khuẩn.'],
+        answer: 1,
+        explanation: 'Xếp thành 2 hàng trên mặt phẳng xích đạo là đặc trưng của kì giữa giảm phân I.'
+      },
+      {
+        id: 'p1_9', part: 'part1', num: 9, type: 'mcq',
+        text: 'Ở một loài thực vật lưỡng bội (2n = 16), một tế bào sinh hạt phấn giảm phân bình thường ở giảm phân I, nhưng đến giảm phân II có một nhiễm sắc thể kép ở một tế bào con không phân li ở kì sau; tế bào con còn lại phân li bình thường. Số lượng nhiễm sắc thể trong 4 hạt phấn được tạo ra từ tế bào sinh hạt phấn này là',
+        options: ['9, 7, 8, 8.', '9, 9, 7, 7.', '16, 0, 8, 8.', '9, 7, 7, 7.'],
+        answer: 0,
+        explanation: 'n = 8. Tế bào con rối loạn GP II tạo 2 giao tử n+1 = 9 và n-1 = 7; tế bào con bình thường tạo 2 giao tử n = 8 và 8.'
+      },
+      {
+        id: 'p1_10', part: 'part1', num: 10, type: 'mcq',
+        text: 'Trong thí nghiệm lai hai cặp tính trạng ở đậu hà lan (<i>Pisum sativum</i>) của Mendel, khi cho cây F<sub>1</sub> dị hợp tử hai cặp gene (hạt vàng, vỏ trơn) tự thụ phấn, tỉ lệ phân li kiểu hình thu được ở đời F<sub>2</sub> là',
+        options: ['3 : 1.', '1 : 2 : 1.', '9 : 3 : 3 : 1.', '1 : 1 : 1 : 1.'],
+        answer: 2,
+        explanation: 'Theo quy luật phân li độc lập của Mendel, F<sub>1</sub> dị hợp 2 cặp gene tự thụ phấn cho F<sub>2</sub> tỉ lệ kiểu hình 9 : 3 : 3 : 1.'
+      },
+      {
+        id: 'p1_11', part: 'part1', num: 11, type: 'mcq',
+        text: 'Ở cây hoa mõm chó (<i>Antirrhinum majus</i>), allele C<sup>R</sup> quy định hoa đỏ trội không hoàn toàn so với allele C<sup>W</sup> quy định hoa trắng; cây có kiểu gene C<sup>R</sup>C<sup>W</sup> cho hoa màu hồng. Khi cho cây hoa hồng tự thụ phấn (P: C<sup>R</sup>C<sup>W</sup> × C<sup>R</sup>C<sup>W</sup>), theo lí thuyết, đời F<sub>1</sub> thu được tỉ lệ kiểu hình là',
+        options: ['3 hoa đỏ : 1 hoa trắng.', '1 hoa đỏ : 2 hoa hồng : 1 hoa trắng.', '1 hoa đỏ : 1 hoa hồng.', '100% hoa hồng.'],
+        answer: 1,
+        explanation: 'Trội không hoàn toàn nên tỉ lệ kiểu hình trùng với tỉ lệ kiểu gene: 1 C<sup>R</sup>C<sup>R</sup> (đỏ) : 2 C<sup>R</sup>C<sup>W</sup> (hồng) : 1 C<sup>W</sup>C<sup>W</sup> (trắng).'
+      },
+      {
+        id: 'p1_12', part: 'part1', num: 12, type: 'mcq',
+        text: 'Trong thí nghiệm phát hiện quy luật di truyền liên kết với giới tính ở ruồi giấm (<i>Drosophila melanogaster</i>), T. H. Morgan đã sử dụng tính trạng nào sau đây?',
+        options: ['Màu sắc thân (xám và đen).', 'Màu sắc mắt (đỏ và trắng).', 'Hình dạng cánh (cánh thẳng và cánh cong).', 'Chiều dài cánh (dài và cụt).'],
+        answer: 1,
+        explanation: 'Morgan phát hiện di truyền liên kết giới tính nhờ phép lai thuận nghịch tính trạng màu mắt (đỏ và trắng) ở ruồi giấm.'
+      },
+      {
+        id: 'p1_13', part: 'part1', num: 13, type: 'mcq',
+        text: 'Tập hợp tất cả các gene cùng nằm trên một nhiễm sắc thể và thường di truyền cùng nhau trong quá trình phân bào được gọi là',
+        options: ['một hệ gene.', 'một bộ ba mã hoá.', 'một operon.', 'một nhóm gene liên kết.'],
+        answer: 3,
+        explanation: 'Các gene cùng nằm trên một NST tạo thành một nhóm gene liên kết.'
+      },
+      {
+        id: 'p1_14', part: 'part1', num: 14, type: 'mcq',
+        text: 'Để lập bản đồ di truyền (bản đồ liên kết gene) xác định vị trí tương đối của các gene trên một nhiễm sắc thể, các nhà di truyền học dựa trực tiếp vào đại lượng nào sau đây?',
+        options: [
+          'Tổng số cặp nucleotide của từng gene trên nhiễm sắc thể.',
+          'Tần số hoán vị gene giữa các cặp gene, trong đó 1% hoán vị tương ứng với 1 cM.',
+          'Số lượng nhiễm sắc thể trong bộ lưỡng bội 2n của loài.',
+          'Tỉ lệ giới tính đực : cái ở thế hệ con lai F<sub>1</sub>.'
+        ],
+        answer: 1,
+        explanation: 'Bản đồ di truyền được lập dựa trên tần số hoán vị gene (1% HVG = 1 cM).'
+      },
+      {
+        id: 'p1_15', part: 'part1', num: 15, type: 'mcq',
+        text: `Quá trình giảm phân ở cơ thể có kiểu gene ${G('AB','ab')} đã xảy ra hoán vị gene. Theo lí thuyết, 2 loại giao tử mang gene hoán vị là`,
+        options: ['<u>AB</u> và <u>ab</u>.', '<u>AB</u> và <u>aB</u>.', '<u>Ab</u> và <u>AB</u>.', '<u>Ab</u> và <u>aB</u>.'],
+        answer: 3,
+        explanation: `Cơ thể ${G('AB','ab')} tạo giao tử liên kết là <u>AB</u>, <u>ab</u> và giao tử hoán vị là <u>Ab</u>, <u>aB</u>.`
+      },
+      {
+        id: 'p1_16', part: 'part1', num: 16, type: 'mcq',
+        text: 'Hoạt động phân tích phả hệ, xét nghiệm di truyền nhằm chẩn đoán nguy cơ mắc bệnh di truyền ở đời con và đưa ra lời khuyên về kết hôn, sinh đẻ cho các gia đình thuộc lĩnh vực nào sau đây?',
+        options: ['Y học tư vấn (tư vấn di truyền).', 'Công nghệ nhân bản vô tính.', 'Công nghệ tế bào gốc.', 'Kĩ thuật tạo sinh vật biến đổi gene.'],
+        answer: 0,
+        explanation: 'Đây là khái niệm và nhiệm vụ của Y học tư vấn (tư vấn di truyền).'
+      },
+      {
+        id: 'p1_17', part: 'part1', num: 17, type: 'mcq',
+        text: 'Khi nghiên cứu sự di truyền màu sắc lá ở cây hoa phấn (<i>Mirabilis jalapa</i>), Carl Correns nhận thấy kết quả phép lai thuận và lai nghịch khác nhau, trong đó kiểu hình đời con luôn giống với',
+        options: ['cây bố (cây cho hạt phấn).', 'cây có kiểu hình trội hơn (bất kể bố hay mẹ).', 'trung gian giữa cây bố và cây mẹ.', 'cây mẹ (cây nhận hạt phấn).'],
+        answer: 3,
+        explanation: 'Đây là hiện tượng di truyền ngoài nhân (theo dòng mẹ), đời con luôn có kiểu hình giống cây mẹ.'
+      },
+      {
+        id: 'p1_18', part: 'part1', num: 18, type: 'mcq',
+        text: 'Đặc điểm nào sau đây thể hiện tính thoái hoá của mã di truyền?',
+        options: [
+          'Nhiều bộ ba khác nhau có thể cùng mã hoá cho một loại amino acid (trừ AUG và UGG).',
+          'Mỗi bộ ba chỉ mã hoá cho một loại amino acid duy nhất.',
+          'Tất cả các loài sinh vật đều sử dụng chung một bộ mã di truyền (trừ một vài ngoại lệ).',
+          'Mã di truyền được đọc liên tục theo từng cụm ba nucleotide từ một điểm xác định.'
+        ],
+        answer: 0,
+        explanation: 'Tính thoái hóa nghĩa là nhiều bộ ba khác nhau cùng mã hóa một loại amino acid (trừ AUG và UGG).'
+      },
+      {
+        id: 'p1_19', part: 'part1', num: 19, type: 'mcq',
+        text: 'Trong nông nghiệp, người ta sử dụng hormone sinh trưởng hoặc điều chỉnh chế độ chiếu sáng thích hợp để kích thích cây trồng ra hoa trái vụ. Biện pháp này dựa trên ứng dụng kiến thức về',
+        options: ['đột biến đa bội lẻ.', 'điều hoà biểu hiện gene.', 'lai xa và đa bội hoá.', 'di truyền gene ngoài nhân.'],
+        answer: 1,
+        explanation: 'Hormone và ánh sáng tác động làm bật/tắt các gene quy định sự ra hoa, là ứng dụng của điều hòa biểu hiện gene.'
+      },
+      {
+        id: 'p1_20', part: 'part1', num: 20, type: 'mcq',
+        text: 'Trong mô hình operon <i>lac</i> ở vi khuẩn <i>Escherichia coli</i>, nếu xảy ra đột biến làm mất hoàn toàn vùng vận hành (O) nhưng vùng khởi động (P) và các gene cấu trúc <i>lacZ, lacY, lacA</i> vẫn bình thường thì biểu hiện của operon này sẽ như thế nào?',
+        options: [
+          'Operon <i>lac</i> không bao giờ hoạt động ngay cả khi môi trường có nhiều lactose.',
+          'Các gene cấu trúc <i>lacZ, lacY, lacA</i> chỉ phiên mã khi môi trường có glucose nồng độ cao.',
+          'Các gene cấu trúc <i>lacZ, lacY, lacA</i> được phiên mã liên tục ngay cả khi môi trường không có lactose.',
+          'Gene điều hoà <i>lacI</i> ngừng phiên mã nên tế bào không còn protein ức chế.'
+        ],
+        answer: 2,
+        explanation: 'Mất vùng O thì protein ức chế không có nơi bám vào, RNA polymerase trượt qua tự do nên các gene cấu trúc phiên mã liên tục.'
+      },
+      {
+        id: 'p1_21', part: 'part1', num: 21, type: 'mcq',
+        text: 'Dạng biến đổi trong cấu trúc của gene chỉ liên quan đến một cặp nucleotide (mất, thêm hoặc thay thế một cặp nucleotide) được gọi là',
+        options: ['đột biến lệch bội.', 'đột biến cấu trúc nhiễm sắc thể.', 'thể đột biến đa bội.', 'đột biến điểm.'],
+        answer: 3,
+        explanation: 'Đột biến điểm là đột biến gene chỉ liên quan đến một cặp nucleotide.'
+      },
+      {
+        id: 'p1_22', part: 'part1', num: 22, type: 'mcq',
+        text: 'Một gene cấu trúc ở sinh vật nhân sơ bị đột biến điểm mất một cặp nucleotide ở bộ ba thứ 2 (ngay sau bộ ba mở đầu) trong vùng mã hoá. So với đột biến thay thế một cặp nucleotide ở cùng vị trí, hậu quả của đột biến mất một cặp nucleotide này thường nghiêm trọng hơn vì',
+        options: [
+          'làm thay đổi toàn bộ khung đọc mã di truyền từ vị trí đột biến trở về sau.',
+          'làm tăng gấp đôi chiều dài của chuỗi polypeptide được tổng hợp.',
+          'chỉ làm thay đổi duy nhất một amino acid tại vị trí xảy ra đột biến.',
+          'làm cho quá trình tái bản DNA không thể tiếp tục diễn ra ở tế bào đó.'
+        ],
+        answer: 0,
+        explanation: 'Mất 1 cặp nu gây đột biến dịch khung, làm thay đổi toàn bộ các bộ ba và amino acid từ vị trí đột biến về sau.'
+      },
+      {
+        id: 'p1_23', part: 'part1', num: 23, type: 'mcq',
+        text: 'Thành tựu nào sau đây được tạo ra bằng công nghệ DNA tái tổ hợp?',
+        options: [
+          'Tạo giống dưa hấu tam bội (3n) có quả to, ngọt và không hạt.',
+          'Tạo chủng vi khuẩn <i>E. coli</i> mang gene sản xuất insulin người dùng chữa bệnh đái tháo đường.',
+          'Tạo giống lúa gạo nếp cẩm từ chọn lọc cá thể các giống lúa địa phương.',
+          'Tạo cây lai giữa cải bắp và cải củ bằng phương pháp lai xa kèm xử lí colchicine.'
+        ],
+        answer: 1,
+        explanation: 'Chuyển gene tổng hợp insulin người vào E. coli là thành tựu kinh điển của công nghệ DNA tái tổ hợp.'
+      },
+      {
+        id: 'p1_24', part: 'part1', num: 24, type: 'mcq',
+        text: 'Trong cấu trúc siêu hiển vi của nhiễm sắc thể ở sinh vật nhân thực, bậc cấu trúc có đường kính khoảng 30 nm được tạo thành do chuỗi nucleosome co xoắn là',
+        options: ['phân tử DNA mạch kép.', 'sợi cơ bản.', 'sợi nhiễm sắc (sợi chất nhiễm sắc).', 'chromatid ở kì giữa.'],
+        answer: 2,
+        explanation: 'Sợi cơ bản có đường kính ~10 nm, cuộn xoắn tạo thành sợi nhiễm sắc (sợi chất nhiễm sắc) có đường kính ~30 nm.'
+      },
+      {
+        id: 'p1_25', part: 'part1', num: 25, type: 'mcq',
+        text: 'Sự kiện nào sau đây chỉ xảy ra trong quá trình giảm phân mà không xảy ra trong quá trình nguyên phân?',
+        options: [
+          'Nhiễm sắc thể nhân đôi ở pha S của kì trung gian.',
+          'Các nhiễm sắc thể co xoắn cực đại ở kì giữa.',
+          'Các cặp nhiễm sắc thể tương đồng tiếp hợp và có thể trao đổi chéo ở kì đầu I.',
+          'Màng nhân và nhân con tiêu biến ở kì đầu, xuất hiện lại ở kì cuối.'
+        ],
+        answer: 2,
+        explanation: 'Tiếp hợp và trao đổi chéo giữa các cặp NST tương đồng ở kì đầu I là sự kiện đặc trưng chỉ có ở giảm phân.'
+      },
+      {
+        id: 'p1_26', part: 'part1', num: 26, type: 'mcq',
+        text: 'Ở một loài thực vật có bộ nhiễm sắc thể 2n = 24, người ta lai một cây lưỡng bội bình thường với một cây cùng loài tạo ra con lai có bộ nhiễm sắc thể gồm 25 chiếc (thể ba, 2n + 1). Trong giảm phân của hai cây bố mẹ, cơ chế trực tiếp tạo ra hợp tử 2n + 1 = 25 này là sự kết hợp giữa giao tử bình thường (n = 12) với giao tử đột biến có',
+        options: ['n - 1 = 11 nhiễm sắc thể.', 'n + 1 = 13 nhiễm sắc thể.', '2n = 24 nhiễm sắc thể.', 'n + 2 = 14 nhiễm sắc thể.'],
+        answer: 1,
+        explanation: 'Hợp tử (2n + 1 = 25) = giao tử n (12) + giao tử n + 1 (13).'
+      },
+      {
+        id: 'p1_27', part: 'part1', num: 27, type: 'mcq',
+        text: 'Để kiểm tra kiểu gene của một cá thể mang tính trạng trội là đồng hợp tử hay dị hợp tử, Mendel đã sử dụng phương pháp nào sau đây?',
+        options: ['Lai thuận nghịch.', 'Tự thụ phấn qua nhiều thế hệ.', 'Lai phân tích (lai với cá thể đồng hợp tử lặn).', 'Lai xa giữa hai loài khác nhau.'],
+        answer: 2,
+        explanation: 'Lai phân tích (lai với cá thể đồng hợp lặn) dùng để kiểm tra kiểu gene của cá thể mang tính trạng trội.'
+      },
+      {
+        id: 'p1_28', part: 'part1', num: 28, type: 'mcq',
+        text: 'Hiện tượng một gene duy nhất có thể ảnh hưởng đến sự biểu hiện của nhiều tính trạng khác nhau trong cơ thể (ví dụ: ở đậu hà lan, allele quy định hoa tím đồng thời làm hạt có màu nâu và nách lá có chấm đen) được gọi là',
+        options: ['tương tác bổ sung.', 'tương tác cộng gộp.', 'hiện tượng đồng trội.', 'tác động đa hiệu của gene.'],
+        answer: 3,
+        explanation: 'Một gene chi phối nhiều tính trạng gọi là gene đa hiệu (tác động đa hiệu của gene).'
+      },
+      {
+        id: 'p1_29', part: 'part1', num: 29, type: 'mcq',
+        text: 'Ở người và đa số các loài động vật có vú, cặp nhiễm sắc thể giới tính ở giới nữ và giới nam lần lượt là',
+        options: ['XY và XX.', 'ZZ và ZW.', 'XX và XY.', 'ZW và ZZ.'],
+        answer: 2,
+        explanation: 'Ở người và thú, giới cái (nữ) là XX, giới đực (nam) là XY.'
+      },
+      {
+        id: 'p1_30', part: 'part1', num: 30, type: 'mcq',
+        text: 'Trong thí nghiệm phát hiện hiện tượng liên kết gene ở ruồi giấm, T. H. Morgan đã lai phân tích ruồi đực F<sub>1</sub> dị hợp tử hai cặp gene (thân xám, cánh dài) với ruồi cái đồng hợp tử lặn (thân đen, cánh cụt) và thu được đời con có tỉ lệ kiểu hình là',
+        options: ['1 : 1 : 1 : 1.', '1 thân xám, cánh dài : 1 thân đen, cánh cụt.', '3 thân xám, cánh dài : 1 thân đen, cánh cụt.', '9 : 3 : 3 : 1.'],
+        answer: 1,
+        explanation: 'Ở ruồi giấm đực không có hoán vị gene nên liên kết hoàn toàn, lai phân tích cho tỉ lệ 1 xám, dài : 1 đen, cụt.'
+      },
+      {
+        id: 'p1_31', part: 'part1', num: 31, type: 'mcq',
+        text: 'Xét 3 gene A, B, C cùng nằm trên một nhiễm sắc thể thường. Kết quả thực nghiệm cho thấy tần số hoán vị giữa A và B là 12%, giữa B và C là 8%, giữa A và C là 20%. Trật tự đúng của ba gene này trên nhiễm sắc thể là',
+        options: ['A - C - B.', 'B - A - C.', 'A - B - C.', 'C - A - B.'],
+        answer: 2,
+        explanation: 'Vì AB (12 cM) + BC (8 cM) = AC (20 cM) nên B nằm giữa A và C, trật tự là A - B - C.'
+      },
+      {
+        id: 'p1_32', part: 'part1', num: 32, type: 'mcq',
+        text: `Ở một loài côn trùng, một tế bào sinh trứng có kiểu gene ${G('AB','ab')} giảm phân bình thường có xảy ra trao đổi chéo giữa hai locus A và B. Số loại trứng tối đa có thể được tạo ra từ một tế bào sinh trứng này là`,
+        options: ['4 loại.', '2 loại.', '3 loại.', '1 loại.'],
+        answer: 3,
+        explanation: 'Một tế bào sinh trứng giảm phân chỉ tạo ra duy nhất 1 tế bào trứng (và 3 thể cực), do đó tối đa chỉ tạo 1 loại trứng.'
+      },
+      {
+        id: 'p1_33', part: 'part1', num: 33, type: 'mcq',
+        text: 'Kĩ thuật sử dụng vector (thường là virus đã làm mất độc tính) để đưa gene lành vào tế bào người bệnh nhằm thay thế hoặc bổ sung chức năng cho gene bị đột biến được gọi là',
+        options: ['liệu pháp gene.', 'nghiên cứu trẻ đồng sinh.', 'sàng lọc trước sinh bằng siêu âm.', 'lập bản đồ nhiễm sắc thể.'],
+        answer: 0,
+        explanation: 'Liệu pháp gene là kĩ thuật chữa bệnh bằng cách thay thế hoặc bổ sung gene lành vào tế bào người bệnh.'
+      },
+      {
+        id: 'p1_34', part: 'part1', num: 34, type: 'mcq',
+        text: 'Ở sinh vật nhân thực, các gene ngoài nhân có đặc điểm di truyền theo dòng mẹ được tìm thấy trong các bào quan nào sau đây?',
+        options: ['Bộ máy Golgi và lưới nội chất.', 'Ti thể và lục lạp.', 'Ribosome và trung thể.', 'Không bào và lysosome.'],
+        answer: 1,
+        explanation: 'DNA ngoài nhân ở sinh vật nhân thực nằm trong ti thể và lục lạp.'
+      },
+      {
+        id: 'p1_35', part: 'part1', num: 35, type: 'mcq',
+        text: 'Trong công nghệ DNA tái tổ hợp, phân tử DNA mạch vòng nhỏ, nằm trong tế bào chất của vi khuẩn và có khả năng nhân đôi độc lập với DNA vùng nhân thường được dùng làm vector chuyển gene là',
+        options: ['nucleosome.', 'plasmid.', 'mRNA.', 'ribosome.'],
+        answer: 1,
+        explanation: 'Plasmid là phân tử DNA vòng nhỏ trong tế bào chất vi khuẩn, thường dùng làm vector chuyển gene.'
+      },
+      {
+        id: 'p1_36', part: 'part1', num: 36, type: 'mcq',
+        text: 'Cho sơ đồ cấu trúc của operon <i>lac</i> và gene điều hòa ở vi khuẩn <i>E. coli</i> (Hình 1). Nhận định nào sau đây đúng về các vị trí được đánh số trên sơ đồ?',
+        extraHtml: OPERON_LAC_SVG,
+        options: [
+          'Vị trí (4) là nhóm gene cấu trúc, chỉ phiên mã khi môi trường không có lactose.',
+          'Vị trí (1) thuộc cấu trúc của operon <i>lac</i>, mã hóa các enzyme phân giải lactose.',
+          'Vị trí (3) là vùng vận hành, nơi trực tiếp tổng hợp protein ức chế ngăn cản phiên mã.',
+          'Vị trí (2) là vùng khởi động, nơi enzyme RNA polymerase bám vào để khởi đầu phiên mã.'
+        ],
+        answer: 3,
+        explanation: '(1) là gene điều hòa <i>lacI</i> (không thuộc operon <i>lac</i>); (2) là vùng khởi động P<sub><i>lac</i></sub> nơi RNA polymerase bám vào; (3) là vùng vận hành O nơi protein ức chế bám vào; (4) là nhóm gene cấu trúc <i>lacZ, lacY, lacA</i>.'
+      },
+      {
+        id: 'p1_37', part: 'part1', num: 37, type: 'mcq',
+        text: 'Một loài thực vật lưỡng bội có bộ nhiễm sắc thể 2n = 24. Số nhóm gene liên kết của loài này là',
+        options: ['12.', '6.', '24.', '48.'],
+        answer: 0,
+        explanation: 'Số nhóm gene liên kết bằng số NST trong bộ đơn bội n = 24/2 = 12.'
+      },
+      {
+        id: 'p1_38', part: 'part1', num: 38, type: 'mcq',
+        text: 'Trong quá trình phiên mã ở sinh vật nhân sơ, loại enzyme nào sau đây trực tiếp xúc tác tổng hợp phân tử mRNA?',
+        options: ['Ligase.', 'Restrictase.', 'RNA polymerase.', 'DNA polymerase.'],
+        answer: 2,
+        explanation: 'Enzyme RNA polymerase trực tiếp xúc tác tổng hợp mạch mRNA trong quá trình phiên mã.'
+      },
+      {
+        id: 'p1_39', part: 'part1', num: 39, type: 'mcq',
+        text: 'Theo quy luật phân li độc lập của Mendel, phép lai giữa hai cơ thể dị hợp hai cặp gene (AaBb × AaBb, mỗi gene quy định một tính trạng, trội hoàn toàn) cho đời con có tỉ lệ kiểu hình là',
+        options: ['1 : 2 : 1.', '9 : 3 : 3 : 1.', '3 : 1.', '1 : 1 : 1 : 1.'],
+        answer: 1,
+        explanation: '(3 : 1) × (3 : 1) = 9 : 3 : 3 : 1.'
+      },
+      {
+        id: 'p1_40', part: 'part1', num: 40, type: 'mcq',
+        text: 'Đột biến điểm là những biến đổi trong cấu trúc của gene liên quan đến',
+        options: ['một số cặp nucleotide.', 'một đoạn phân tử DNA.', 'một số bộ ba mã hóa.', 'một cặp nucleotide.'],
+        answer: 3,
+        explanation: 'Đột biến điểm chỉ liên quan đến một cặp nucleotide.'
+      },
+
+      // ===================== PHẦN II: 6 CÂU ĐÚNG / SAI =====================
+      {
+        id: 'p2_1', part: 'part2', num: 1, type: 'tf',
+        text: 'Ở một loài thực vật lưỡng bội có bộ nhiễm sắc thể 2n = 12. Một nhóm học sinh nghiên cứu cấu trúc nhiễm sắc thể và các dạng đột biến nhiễm sắc thể thu được ở loài này qua nuôi cấy và xử lí hoá chất. Xét các nhận định sau:',
+        statements: [
+          { key: 'a', text: 'Ở sinh vật nhân thực, mỗi nucleosome gồm đoạn DNA dài khoảng 146 - 147 cặp nucleotide quấn quanh lõi gồm 8 phân tử protein histone.', answer: true, explanation: 'Đúng theo cấu trúc siêu hiển vi của NST ở sinh vật nhân thực.' },
+          { key: 'b', text: 'Tâm động là vị trí liên kết của nhiễm sắc thể với thoi phân bào, giúp nhiễm sắc thể di chuyển về các cực của tế bào khi phân bào.', answer: true, explanation: 'Đúng, tâm động gắn với sợi thoi phân bào để phân li NST.' },
+          { key: 'c', text: 'Thể tam bội (3n = 18) của loài này thường có cơ quan sinh dưỡng to, sinh trưởng khoẻ và có khả năng sinh sản hữu tính mạnh tạo nhiều hạt hơn cây lưỡng bội bình thường.', answer: false, explanation: 'Sai. Thể tam bội 3n thường bất thụ (không có khả năng sinh sản hữu tính bình thường), tạo quả không hạt.' },
+          { key: 'd', text: 'Nếu một cá thể của loài này bị đột biến thể một (2n - 1) ở cặp nhiễm sắc thể số 3, trong tế bào sinh dưỡng đang ở kì giữa của nguyên phân sẽ quan sát thấy 11 nhiễm sắc thể kép và 22 chromatid.', answer: true, explanation: 'Đúng. 2n - 1 = 11 NST kép = 22 chromatid.' }
+        ]
+      },
+      {
+        id: 'p2_2', part: 'part2', num: 2, type: 'tf',
+        text: 'Một loài thực vật có bộ nhiễm sắc thể lưỡng bội 2n = 10. Các nhà khoa học tiến hành khảo sát cấu trúc nhiễm sắc thể và tác động của hoá chất colchicine lên quá trình phân bào của loài này. Mỗi nhận định sau đây là Đúng hay Sai?',
+        statements: [
+          { key: 'a', text: 'Bộ nhiễm sắc thể lưỡng bội của loài gồm 5 cặp nhiễm sắc thể tương đồng.', answer: true, explanation: 'Đúng. 2n = 10 ⇒ n = 5 cặp NST tương đồng.' },
+          { key: 'b', text: 'Ở kì giữa của nguyên phân, nhiễm sắc thể đóng xoắn cực đại nên có thể quan sát rõ hình thái và số lượng nhiễm sắc thể dưới kính hiển vi quang học.', answer: true, explanation: 'Đúng, kì giữa là lúc NST co xoắn cực đại và có hình thái đặc trưng nhất.' },
+          { key: 'c', text: 'Đột biến chuyển đoạn tương hỗ xảy ra khi một đoạn nhiễm sắc thể bị đứt ra và gắn trở lại đúng vị trí cũ nhưng theo chiều ngược 180°.', answer: false, explanation: 'Sai. Đó là khái niệm của đột biến đảo đoạn, không phải chuyển đoạn tương hỗ.' },
+          { key: 'd', text: 'Nếu xử lí đỉnh sinh trưởng của cây lưỡng bội (2n = 10) bằng colchicine làm ức chế hình thành thoi phân bào trong nguyên phân thì cành phát triển từ đỉnh đó có thể mang bộ nhiễm sắc thể tứ bội (4n = 20) và cho hạt hữu thụ.', answer: true, explanation: 'Đúng. Thể tứ bội 4n là đa bội chẵn nên có khả năng giảm phân bình thường và hữu thụ.' }
+        ]
+      },
+      {
+        id: 'p2_3', part: 'part2', num: 3, type: 'tf',
+        text: 'Ở gà, giới tính được xác định theo kiểu ZZ (gà trống) và ZW (gà mái). Tính trạng màu lông do một gene nằm trên vùng không tương đồng của nhiễm sắc thể giới tính Z quy định, trong đó allele B quy định lông vằn trội hoàn toàn so với allele b quy định lông đen. Người chăn nuôi thực hiện phép lai P: Gà trống lông đen (Z<sup>b</sup>Z<sup>b</sup>) × Gà mái lông vằn (Z<sup>B</sup>W). Biết không xảy ra đột biến:',
+        statements: [
+          { key: 'a', text: 'Ở gà, gà mái là giới dị giao tử (ZW) còn gà trống là giới đồng giao tử (ZZ).', answer: true, explanation: 'Đúng theo cơ chế xác định giới tính ở chim/gà.' },
+          { key: 'b', text: 'Ở đời F<sub>1</sub> của phép lai trên, toàn bộ gà trống đều có lông vằn và toàn bộ gà mái đều có lông đen.', answer: true, explanation: 'Đúng. F<sub>1</sub>: 1 Z<sup>B</sup>Z<sup>b</sup> (trống vằn) : 1 Z<sup>b</sup>W (mái đen).' },
+          { key: 'c', text: 'Phép lai trên giúp người chăn nuôi phân biệt được sớm gà trống và gà mái ngay từ khi mới nở dựa vào màu sắc lông.', answer: true, explanation: 'Đúng, đây là ứng dụng thực tiễn của di truyền liên kết giới tính.' },
+          { key: 'd', text: 'Nếu cho các cá thể F<sub>1</sub> giao phối ngẫu nhiên với nhau thì ở đời F<sub>2</sub>, tỉ lệ gà trống lông đen chiếm 50% tổng số gà con.', answer: false, explanation: 'Sai. F<sub>1</sub> × F<sub>1</sub>: Z<sup>B</sup>Z<sup>b</sup> × Z<sup>b</sup>W → 1/4 Z<sup>B</sup>Z<sup>b</sup> : 1/4 Z<sup>b</sup>Z<sup>b</sup> : 1/4 Z<sup>B</sup>W : 1/4 Z<sup>b</sup>W ⇒ gà trống lông đen (Z<sup>b</sup>Z<sup>b</sup>) chiếm 25% tổng số gà con.' }
+        ]
+      },
+      {
+        id: 'p2_4', part: 'part2', num: 4, type: 'tf',
+        text: 'Ở một loài thực vật, xét 2 cặp gene nằm trên cùng một cặp nhiễm sắc thể thường quy định 2 cặp tính trạng tương phản: allele A (quả tròn) trội hoàn toàn so với allele a (quả dài); allele B (vị ngọt) trội hoàn toàn so với allele b (vị chua). Biết không xảy ra đột biến:',
+        statements: [
+          { key: 'a', text: `Nếu hai gene A và B liên kết hoàn toàn thì phép lai phân tích cơ thể có kiểu gene ${G('AB','ab')} sẽ cho đời con phân li kiểu hình theo tỉ lệ 1 : 1.`, answer: true, explanation: `Đúng. ${G('AB','ab')} × ${G('ab','ab')} cho 1 ${G('AB','ab')} : 1 ${G('ab','ab')} (tỉ lệ 1 : 1).` },
+          { key: 'b', text: 'Hiện tượng hoán vị gene xảy ra do sự trao đổi chéo giữa hai chromatid cùng nguồn (chị em) trong một nhiễm sắc thể kép.', answer: false, explanation: 'Sai. Hoán vị gene xảy ra do trao đổi chéo giữa hai chromatid KHÁC nguồn (không chị em) trong cặp NST tương đồng.' },
+          { key: 'c', text: 'Hoán vị gene tạo ra các tổ hợp gene mới trên nhiễm sắc thể, góp phần làm tăng nguồn biến dị tổ hợp cho tiến hoá và chọn giống.', answer: true, explanation: 'Đúng, đây là ý nghĩa quan trọng của hoán vị gene.' },
+          { key: 'd', text: `Cho cơ thể dị hợp 2 cặp gene có kiểu gene ${G('Ab','aB')} tự thụ phấn, biết hoán vị gene xảy ra ở cả hai giới với tần số f = 20%. Theo lí thuyết, ở đời F<sub>1</sub>, tỉ lệ cây quả dài, vị chua (${G('ab','ab')}) chiếm 4%.`, answer: false, explanation: `Sai. Giao tử hoán vị <u>ab</u> = f/2 = 10% = 0,1 ⇒ tỉ lệ ${G('ab','ab')} = 0,1 × 0,1 = 0,01 = 1%.` }
+        ]
+      },
+      {
+        id: 'p2_5', part: 'part2', num: 5, type: 'tf',
+        text: `Ở ruồi giấm (<i>Drosophila melanogaster</i>), xét 2 cặp gene nằm trên cùng một cặp nhiễm sắc thể thường: allele B (thân xám) trội hoàn toàn so với allele b (thân đen); allele V (cánh dài) trội hoàn toàn so với allele v (cánh cụt). Biết ở ruồi giấm, hoán vị gene chỉ xảy ra ở giới cái, không xảy ra ở giới đực. Thực hiện phép lai P: ♀ ${G('BV','bv')} × ♂ ${G('BV','bv')}, tần số hoán vị gene ở ruồi cái là f = 20%. Biết không xảy ra đột biến:`,
+        statements: [
+          { key: 'a', text: `Ở ruồi giấm đực có kiểu gene ${G('BV','bv')}, hai gene B và V liên kết hoàn toàn nên chỉ tạo 2 loại tinh trùng là <u>BV</u> và <u>bv</u>.`, answer: true, explanation: 'Đúng, ruồi giấm đực không có hoán vị gene.' },
+          { key: 'b', text: 'Khoảng cách giữa hai gene B và V trên nhiễm sắc thể là 20 cM.', answer: true, explanation: 'Đúng. f = 20% tương ứng khoảng cách 20 cM.' },
+          { key: 'c', text: 'Ruồi cái P tạo ra 4 loại trứng với tỉ lệ 40% <u>BV</u> : 40% <u>bv</u> : 10% <u>Bv</u> : 10% <u>bV</u>.', answer: true, explanation: 'Đúng. Giao tử liên kết = (100% - 20%)/2 = 40%; giao tử hoán vị = 20%/2 = 10%.' },
+          { key: 'd', text: `Ở đời F<sub>1</sub> của phép lai trên, tỉ lệ ruồi thân xám, cánh cụt (${G('Bv','bv')}) chiếm 10%.`, answer: false, explanation: `Sai. Tỉ lệ ${G('Bv','bv')} = 10% (<u>Bv</u> của cái) × 50% (<u>bv</u> của đực) = 5%.` }
+        ]
+      },
+      {
+        id: 'p2_6', part: 'part2', num: 6, type: 'tf',
+        text: 'Ở người, bệnh máu khó đông (Hemophilia A) do một allele lặn h nằm trên vùng không tương đồng của nhiễm sắc thể giới tính X quy định; allele trội H quy định máu đông bình thường. Xét một cặp vợ chồng: người vợ có kiểu gene X<sup>H</sup>X<sup>h</sup>, người chồng có kiểu gene X<sup>H</sup>Y. Biết không có đột biến mới phát sinh:',
+        statements: [
+          { key: 'a', text: 'Gene quy định bệnh máu khó đông nằm trên nhiễm sắc thể giới tính X nên chỉ truyền trực tiếp từ bố cho con trai.', answer: false, explanation: 'Sai. Bố truyền NST X cho con gái và truyền NST Y cho con trai.' },
+          { key: 'b', text: 'Trong cặp vợ chồng trên, cả hai người đều có kiểu hình máu đông bình thường nhưng người vợ là người mang allele gây bệnh.', answer: true, explanation: 'Đúng. Vợ X<sup>H</sup>X<sup>h</sup> bình thường mang allele lặn h; chồng X<sup>H</sup>Y bình thường.' },
+          { key: 'c', text: 'Toàn bộ con gái sinh ra từ cặp vợ chồng này đều không mắc bệnh máu khó đông.', answer: true, explanation: 'Đúng. Con gái luôn nhận X<sup>H</sup> từ bố nên 100% bình thường.' },
+          { key: 'd', text: 'Trong tổng số con sinh ra xác suất để cặp vợ chồng này sinh được một người con trai bị bệnh máu khó đông là 25%.', answer: true, explanation: 'Đúng. Xác suất sinh con trai bị bệnh (X<sup>h</sup>Y) = 1/4 = 25%.' }
+        ]
+      },
+
+      // ===================== PHẦN III: 8 CÂU TRẢ LỜI NGẮN =====================
+      {
+        id: 'p3_1', part: 'part3', num: 1, type: 'short',
+        text: 'Cho các thành phần sau: 1. DNA; 2. mRNA; 3. Ribosome; 4. tRNA; 5. RNA polymerase; 6. DNA polymerase. Có bao nhiêu thành phần tham gia trực tiếp vào quá trình dịch mã?',
+        inputs: [
+          {
+            key: 'v1', label: 'Số thành phần', placeholder: 'Nhập số...',
+            accepted: ['3'],
+            displayAnswer: '3',
+            explanation: '3 thành phần tham gia trực tiếp vào quá trình dịch mã là: mRNA (2), Ribosome (3) và tRNA (4).'
+          }
+        ]
+      },
+      {
+        id: 'p3_2', part: 'part3', num: 2, type: 'short',
+        text: 'Ở một loài sinh vật lưỡng bội có bộ NST 2n = 24.',
+        inputs: [
+          {
+            key: 'v1', label: 'Ý 1: Đột biến thể ba của loài này có số lượng NST là bao nhiêu?', placeholder: 'Nhập số NST...',
+            accepted: ['25'],
+            displayAnswer: '25',
+            explanation: 'Thể ba có bộ NST là 2n + 1 = 24 + 1 = 25.'
+          },
+          {
+            key: 'v2', label: 'Ý 2: Có thể tạo ra tối đa bao nhiêu dạng đột biến thể ba khác nhau về cặp NST bị thêm một chiếc?', placeholder: 'Nhập số dạng...',
+            accepted: ['12'],
+            displayAnswer: '12',
+            explanation: 'Bộ NST có n = 12 cặp NST tương đồng nên tối đa có 12 dạng đột biến thể ba khác nhau.'
+          }
+        ]
+      },
+      {
+        id: 'p3_3', part: 'part3', num: 3, type: 'short',
+        text: 'Xét phép lai P: AaBbDd × AaBbDd. Các cặp gene phân li độc lập và không xảy ra đột biến.',
+        inputs: [
+          {
+            key: 'v1', label: 'Ý 1: Thế hệ F₁ thu được kiểu gene aaBbdd với tỉ lệ là bao nhiêu? (Làm tròn kết quả đến hàng phần trăm)', placeholder: 'VD: 0.03 hoặc 0,03',
+            accepted: ['0.03'],
+            displayAnswer: '0,03',
+            explanation: 'Tỉ lệ aaBbdd = 1/4 × 1/2 × 1/4 = 1/32 = 0,03125 ≈ 0,03.'
+          },
+          {
+            key: 'v2', label: 'Ý 2: Thế hệ F₁ thu được kiểu gene AaBbdd với tỉ lệ là bao nhiêu phần trăm?', placeholder: 'VD: 6.25 hoặc 6,25',
+            accepted: ['6.25'],
+            displayAnswer: '6,25%',
+            explanation: 'Tỉ lệ AaBbdd = 1/2 × 1/2 × 1/4 = 1/16 = 0,0625 = 6,25%.'
+          }
+        ]
+      },
+      {
+        id: 'p3_4', part: 'part3', num: 4, type: 'short',
+        text: 'Ở một loài chim, allele B (lông vằn) trội hoàn toàn so với allele b (lông trơn) nằm trên vùng không tương đồng của nhiễm sắc thể giới tính Z. Cho phép lai P: ♂ Z<sup>B</sup>Z<sup>b</sup> × ♀ Z<sup>b</sup>W. Biết không xảy ra đột biến. Theo lí thuyết, trong tổng số cá thể F<sub>1</sub> tỉ lệ chim mái lông vằn chiếm bao nhiêu phần trăm?',
+        inputs: [
+          {
+            key: 'v1', label: 'Tỉ lệ (%)', placeholder: 'VD: 25',
+            accepted: ['25'],
+            displayAnswer: '25%',
+            explanation: 'F<sub>1</sub> gồm: 1/4 Z<sup>B</sup>Z<sup>b</sup> : 1/4 Z<sup>b</sup>Z<sup>b</sup> : 1/4 Z<sup>B</sup>W : 1/4 Z<sup>b</sup>W ⇒ chim mái lông vằn (Z<sup>B</sup>W) chiếm 1/4 = 25%.'
+          }
+        ]
+      },
+      {
+        id: 'p3_5', part: 'part3', num: 5, type: 'short',
+        text: 'Ở ruồi giấm, allele D (mắt đỏ) trội hoàn toàn so với allele d (mắt trắng) nằm trên vùng không tương đồng của nhiễm sắc thể giới tính X (không xảy ra đột biến). Thực hiện phép lai P: X<sup>D</sup>X<sup>d</sup> × X<sup>D</sup>Y. Theo lí thuyết, trong tổng số ruồi F<sub>1</sub> tỉ lệ ruồi cái mắt đỏ chiếm bao nhiêu phần trăm?',
+        inputs: [
+          {
+            key: 'v1', label: 'Tỉ lệ (%)', placeholder: 'VD: 50',
+            accepted: ['50'],
+            displayAnswer: '50%',
+            explanation: 'F<sub>1</sub> gồm: 1/4 X<sup>D</sup>X<sup>D</sup> : 1/4 X<sup>D</sup>X<sup>d</sup> : 1/4 X<sup>D</sup>Y : 1/4 X<sup>d</sup>Y ⇒ ruồi cái mắt đỏ = 2/4 = 50%.'
+          }
+        ]
+      },
+      {
+        id: 'p3_6', part: 'part3', num: 6, type: 'short',
+        text: `Một cơ thể có kiểu gene ${G('BD','bd')}:`,
+        inputs: [
+          {
+            key: 'v1', label: 'TH 1: Tần số hoán vị gene giữa 2 gene B và D là 40%. Tỉ lệ giao tử Bd là bao nhiêu phần trăm?', placeholder: 'VD: 20',
+            accepted: ['20'],
+            displayAnswer: '20%',
+            explanation: '<u>Bd</u> là giao tử hoán vị = f / 2 = 40% / 2 = 20%.'
+          },
+          {
+            key: 'v2', label: 'TH 2: Cho biết hai gene B và D cùng nằm trên một cặp NST và cách nhau 30 cM. Cơ thể trên giảm phân bình thường tạo loại giao tử bd với tỉ lệ bao nhiêu phần trăm?', placeholder: 'VD: 35',
+            accepted: ['35'],
+            displayAnswer: '35%',
+            explanation: 'Khoảng cách 30 cM ⇒ f = 30%. <u>bd</u> là giao tử liên kết = (100% - 30%) / 2 = 35%.'
+          }
+        ]
+      },
+      {
+        id: 'p3_7', part: 'part3', num: 7, type: 'short',
+        text: 'Bệnh mù màu đỏ – lục ở người do allele lặn m nằm trên vùng không tương đồng của nhiễm sắc thể giới tính X quy định, allele trội M quy định nhìn màu bình thường. Một cặp vợ chồng đều nhìn màu bình thường; người vợ có bố bị mù màu, người chồng có em trai bị mù màu. Xác suất để cặp vợ chồng này sinh con đầu lòng là con trai bị mù màu là bao nhiêu phần trăm?',
+        inputs: [
+          {
+            key: 'v1', label: 'Xác suất (%)', placeholder: 'VD: 25',
+            accepted: ['25'],
+            displayAnswer: '25%',
+            explanation: 'Vợ bình thường có bố mù màu ⇒ X<sup>M</sup>X<sup>m</sup>; Chồng bình thường ⇒ X<sup>M</sup>Y. Phép lai X<sup>M</sup>X<sup>m</sup> × X<sup>M</sup>Y cho xác suất con trai bị mù màu (X<sup>m</sup>Y) = 1/4 = 25%.'
+          }
+        ]
+      },
+      {
+        id: 'p3_8', part: 'part3', num: 8, type: 'short',
+        text: 'Bệnh bạch tạng ở người do allele lặn a nằm trên nhiễm sắc thể thường quy định, allele trội A quy định bình thường. Một người đàn ông bình thường có bố bị bạch tạng kết hôn với một người phụ nữ bình thường có chị gái bị bạch tạng (bố mẹ của người phụ nữ đều bình thường). Biết không xảy ra đột biến, xác suất để cặp vợ chồng này sinh một người con đầu lòng là con gái bị bạch tạng là bao nhiêu phần trăm? (Làm tròn kết quả đến hàng phần mười).',
+        inputs: [
+          {
+            key: 'v1', label: 'Xác suất (%)', placeholder: 'VD: 8.3 hoặc 8,3',
+            accepted: ['8.3'],
+            displayAnswer: '8,3%',
+            explanation: 'Chồng bình thường có bố aa ⇒ Aa. Vợ bình thường có chị gái aa và bố mẹ bình thường ⇒ tỉ lệ kiểu gene vợ là (1/3 AA : 2/3 Aa). Xác suất sinh con gái bị bạch tạng = 1/2 (gái) × 2/3 (vợ Aa) × 1/4 (aa) = 1/12 ≈ 8,3%.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'bio12_quiz_state_v1';
+
+    let state = {
+      mode: 'practice', // 'practice' | 'exam'
+      filter: 'all',    // 'all' | 'part1' | 'part2' | 'part3' | 'wrong'
+      darkMode: false,
+      examSubmitted: false,
+      elapsedSeconds: 0,
+      order: RAW_QUESTIONS.map(q => q.id),
+      answers: {},      // { [qId]: number (mcq) | {a:bool,...} (tf) | {v1:str,...} (short) }
+      checked: {}       // { [qId]: true } (for short-answer check in practice mode)
+    };
+
+    let timerInterval = null;
+    let pendingModalAction = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+          // Ensure order contains all valid IDs
+          const validIds = new Set(RAW_QUESTIONS.map(q => q.id));
+          if (!Array.isArray(state.order) || state.order.length !== RAW_QUESTIONS.length || !state.order.every(id => validIds.has(id))) {
+            state.order = RAW_QUESTIONS.map(q => q.id);
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load state from localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state to localStorage:', e);
+      }
+    }
+
+    function getOrderedQuestions() {
+      const map = new Map(RAW_QUESTIONS.map(q => [q.id, q]));
+      return state.order.map(id => map.get(id)).filter(Boolean);
+    }
+
+    // =========================================================================
+    // 4. ANSWER EVALUATION HELPERS
+    // =========================================================================
+    function normalizeShortAnswer(val) {
+      if (val === undefined || val === null) return '';
+      return String(val)
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/%/g, '')
+        .replace(/,/g, '.');
+    }
+
+    function isShortInputCorrect(inputDef, userVal) {
+      const norm = normalizeShortAnswer(userVal);
+      if (!norm) return false;
+      return inputDef.accepted.some(acc => {
+        if (norm === acc) return true;
+        const n1 = parseFloat(norm);
+        const n2 = parseFloat(acc);
+        return !isNaN(n1) && !isNaN(n2) && Math.abs(n1 - n2) < 1e-9;
+      });
+    }
+
+    // Returns: 'unanswered' | 'answered' | 'correct' | 'wrong'
+    function getQuestionStatus(q) {
+      const ans = state.answers[q.id];
+      const reveal = (state.mode === 'practice') || (state.mode === 'exam' && state.examSubmitted);
+
+      if (q.type === 'mcq') {
+        if (ans === undefined || ans === null) return 'unanswered';
+        if (!reveal) return 'answered';
+        return ans === q.answer ? 'correct' : 'wrong';
+      }
+
+      if (q.type === 'tf') {
+        if (!ans || Object.keys(ans).length === 0) return 'unanswered';
+        const answeredCount = q.statements.filter(s => ans[s.key] !== undefined).length;
+        if (answeredCount === 0) return 'unanswered';
+        if (!reveal) return answeredCount === q.statements.length ? 'answered' : 'answered';
+        if (answeredCount < q.statements.length && state.mode === 'practice') {
+          // If any answered statement is wrong, mark wrong; otherwise answered
+          const anyWrong = q.statements.some(s => ans[s.key] !== undefined && ans[s.key] !== s.answer);
+          return anyWrong ? 'wrong' : 'answered';
+        }
+        const allCorrect = q.statements.every(s => ans[s.key] === s.answer);
+        return allCorrect ? 'correct' : 'wrong';
+      }
+
+      if (q.type === 'short') {
+        if (!ans) return 'unanswered';
+        const hasAny = q.inputs.some(inp => normalizeShortAnswer(ans[inp.key]) !== '');
+        if (!hasAny) return 'unanswered';
+        if (state.mode === 'practice' && !state.checked[q.id]) return 'answered';
+        if (!reveal) return 'answered';
+        const allCorrect = q.inputs.every(inp => isShortInputCorrect(inp, ans[inp.key]));
+        return allCorrect ? 'correct' : 'wrong';
+      }
+
+      return 'unanswered';
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = state.answers[q.id];
+      if (!ans && ans !== 0) return false;
+      if (q.type === 'mcq') return ans !== undefined && ans !== null;
+      if (q.type === 'tf') return q.statements.some(s => ans[s.key] !== undefined);
+      if (q.type === 'short') return q.inputs.some(inp => normalizeShortAnswer(ans[inp.key]) !== '');
+      return false;
+    }
+
+    // =========================================================================
+    // 5. TIMER LOGIC (EXAM MODE)
+    // =========================================================================
+    function formatTime(totalSec) {
+      const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+      const s = (totalSec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function syncTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      const timerBox = document.getElementById('examTimerBox');
+      const timerDisplay = document.getElementById('timerDisplay');
+      timerDisplay.textContent = formatTime(state.elapsedSeconds);
+
+      if (state.mode === 'exam') {
+        timerBox.classList.remove('hidden');
+        timerBox.classList.add('flex');
+        if (!state.examSubmitted) {
+          timerInterval = setInterval(() => {
+            state.elapsedSeconds += 1;
+            timerDisplay.textContent = formatTime(state.elapsedSeconds);
+            if (state.elapsedSeconds % 5 === 0) saveState();
+          }, 1000);
+        }
+      } else {
+        timerBox.classList.add('hidden');
+        timerBox.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING UI
+    // =========================================================================
+    function renderAll() {
+      applyDarkMode();
+      renderModeButtons();
+      renderFilterButtons();
+      renderQuestions();
+      renderNavigationGrids();
+      renderProgressAndBanner();
+      syncTimer();
+    }
+
+    function applyDarkMode() {
+      const html = document.documentElement;
+      const sun = document.getElementById('iconSun');
+      const moon = document.getElementById('iconMoon');
+      if (state.darkMode) {
+        html.classList.add('dark');
+        sun.classList.remove('hidden');
+        moon.classList.add('hidden');
+      } else {
+        html.classList.remove('dark');
+        sun.classList.add('hidden');
+        moon.classList.remove('hidden');
+      }
+    }
+
+    function renderModeButtons() {
+      const pBtn = document.getElementById('btnModePractice');
+      const eBtn = document.getElementById('btnModeExam');
+      const activeClass = 'bg-emerald-600 text-white shadow-sm';
+      const inactiveClass = 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+
+      pBtn.className = `px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all ${state.mode === 'practice' ? activeClass : inactiveClass}`;
+      eBtn.className = `px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all ${state.mode === 'exam' ? activeClass : inactiveClass}`;
+
+      // Exam submit controls visibility
+      const showSubmit = state.mode === 'exam' && !state.examSubmitted;
+      document.getElementById('bottomExamBar').classList.toggle('hidden', !showSubmit);
+      document.getElementById('sidebarSubmitWrap').classList.toggle('hidden', !showSubmit);
+      document.getElementById('mobileSubmitWrap').classList.toggle('hidden', !showSubmit);
+    }
+
+    function renderFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === state.filter;
+        if (isActive) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        }
+      });
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      const emptyState = document.getElementById('emptyState');
+      const ordered = getOrderedQuestions();
+
+      const filtered = ordered.filter(q => {
+        if (state.filter === 'all') return true;
+        if (state.filter === 'wrong') return getQuestionStatus(q) === 'wrong';
+        return q.part === state.filter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      let html = '';
+      let currentPart = null;
+
+      const partTitles = {
+        part1: { title: 'PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn', desc: 'Mỗi câu hỏi chỉ chọn một phương án đúng nhất (40 câu).' },
+        part2: { title: 'PHẦN II. Câu trắc nghiệm đúng sai', desc: 'Trong mỗi ý a), b), c), d) ở mỗi câu, chọn Đúng hoặc Sai (6 câu).' },
+        part3: { title: 'PHẦN III. Câu trắc nghiệm trả lời ngắn', desc: 'Nhập kết quả số vào ô trống. Hệ thống chấp nhận cả dấu chấm (.) và dấu phẩy (,), bỏ qua ký tự % (8 câu).' }
+      };
+
+      filtered.forEach(q => {
+        if (q.part !== currentPart) {
+          currentPart = q.part;
+          const info = partTitles[currentPart];
+          html += `
+            <div class="pt-2 pb-1">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-6 rounded-full bg-emerald-500 inline-block"></span>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-tight">${info.title}</h2>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5 ml-4">${info.desc}</p>
+            </div>
+          `;
+        }
+
+        if (q.type === 'mcq') html += renderMcqCard(q);
+        else if (q.type === 'tf') html += renderTfCard(q);
+        else if (q.type === 'short') html += renderShortCard(q);
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderMcqCard(q) {
+      const userAns = state.answers[q.id];
+      const reveal = (state.mode === 'practice' && userAns !== undefined) || (state.mode === 'exam' && state.examSubmitted);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      let statusBadge = '';
+      if (reveal) {
+        if (userAns === q.answer) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">Chính xác</span>`;
+        } else if (userAns !== undefined) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">Chưa đúng</span>`;
+        } else {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300">Chưa làm</span>`;
+        }
+      }
+
+      const optionsHtml = q.options.map((opt, idx) => {
+        const isSelected = userAns === idx;
+        const isCorrect = idx === q.answer;
+        let optClass = 'border-slate-200 dark:border-slate-700 hover:border-emerald-400 dark:hover:border-emerald-500 bg-white dark:bg-slate-800/50';
+        let badgeClass = 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+
+        if (reveal) {
+          if (isCorrect) {
+            optClass = 'border-emerald-500 bg-emerald-50/90 dark:bg-emerald-900/30 ring-1 ring-emerald-500/40';
+            badgeClass = 'bg-emerald-600 text-white';
+          } else if (isSelected && !isCorrect) {
+            optClass = 'border-rose-500 bg-rose-50/90 dark:bg-rose-900/30 ring-1 ring-rose-500/40';
+            badgeClass = 'bg-rose-600 text-white';
+          } else {
+            optClass = 'border-slate-200 dark:border-slate-800 opacity-65 bg-white dark:bg-slate-900';
+          }
+        } else if (isSelected) {
+          optClass = 'border-sky-500 bg-sky-50 dark:bg-sky-900/30 ring-1 ring-sky-500/40';
+          badgeClass = 'bg-sky-600 text-white';
+        }
+
+        const disabledAttr = (state.mode === 'exam' && state.examSubmitted) ? 'disabled' : '';
+
+        return `
+          <button type="button" ${disabledAttr} onclick="selectMcq('${q.id}', ${idx})"
+            class="w-full text-left p-3 sm:p-3.5 rounded-xl border transition-all flex items-start gap-3 ${optClass}">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 transition-colors ${badgeClass}">${letters[idx]}</span>
+            <span class="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100">${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      const explainHtml = reveal ? `
+        <div class="mt-4 p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm text-slate-700 dark:text-slate-200">
+          <span class="font-bold text-emerald-700 dark:text-emerald-400">Đáp án đúng: ${letters[q.answer]}.</span>
+          <span class="ml-1">${q.explanation}</span>
+        </div>
+      ` : '';
+
+      return `
+        <article id="q-${q.id}" class="scroll-mt-28 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800">
+              Phần I • Câu ${q.num}
+            </span>
+            ${statusBadge}
+          </div>
+          <p class="text-[15px] sm:text-base font-medium text-slate-900 dark:text-white leading-relaxed">${q.text}</p>
+          ${q.extraHtml || ''}
+          <div class="mt-4 grid grid-cols-1 gap-2.5">
+            ${optionsHtml}
+          </div>
+          ${explainHtml}
+        </article>
+      `;
+    }
+
+    function renderTfCard(q) {
+      const userAns = state.answers[q.id] || {};
+      const examRevealed = state.mode === 'exam' && state.examSubmitted;
+
+      const rowsHtml = q.statements.map(st => {
+        const val = userAns[st.key]; // true | false | undefined
+        const reveal = (state.mode === 'practice' && val !== undefined) || examRevealed;
+        const isCorrect = val === st.answer;
+
+        const btnClass = (btnVal) => {
+          const selected = val === btnVal;
+          if (reveal) {
+            if (btnVal === st.answer) return 'bg-emerald-600 text-white border-emerald-600 font-bold';
+            if (selected && !isCorrect) return 'bg-rose-600 text-white border-rose-600 font-bold';
+            return 'bg-slate-100 dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700';
+          }
+          if (selected) return 'bg-sky-600 text-white border-sky-600 font-bold shadow-sm';
+          return 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-600 hover:border-emerald-500';
+        };
+
+        const disabledAttr = examRevealed ? 'disabled' : '';
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <p class="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 flex-1">
+                <span class="font-bold text-emerald-700 dark:text-emerald-400 mr-1">${st.key})</span>
+                ${st.text}
+              </p>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" ${disabledAttr} onclick="selectTf('${q.id}', '${st.key}', true)"
+                  class="px-3.5 py-1.5 rounded-lg text-xs border transition ${btnClass(true)}">Đúng</button>
+                <button type="button" ${disabledAttr} onclick="selectTf('${q.id}', '${st.key}', false)"
+                  class="px-3.5 py-1.5 rounded-lg text-xs border transition ${btnClass(false)}">Sai</button>
+              </div>
+            </div>
+            ${reveal ? `
+              <div class="mt-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm ${isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                <span class="font-bold">${st.answer ? 'ĐÁP ÁN: ĐÚNG.' : 'ĐÁP ÁN: SAI.'}</span>
+                <span class="text-slate-600 dark:text-slate-300 ml-1">${st.explanation}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <article id="q-${q.id}" class="scroll-mt-28 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-teal-50 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800">
+              Phần II (Đúng / Sai) • Câu ${q.num}
+            </span>
+          </div>
+          <p class="text-[15px] sm:text-base font-medium text-slate-900 dark:text-white leading-relaxed">${q.text}</p>
+          <div class="mt-4 space-y-3">
+            ${rowsHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderShortCard(q) {
+      const userAns = state.answers[q.id] || {};
+      const reveal = (state.mode === 'practice' && state.checked[q.id]) || (state.mode === 'exam' && state.examSubmitted);
+      const disabledAttr = (state.mode === 'exam' && state.examSubmitted) ? 'disabled' : '';
+
+      const inputsHtml = q.inputs.map(inp => {
+        const val = userAns[inp.key] || '';
+        const isCorrect = isShortInputCorrect(inp, val);
+        let inputBorder = 'border-slate-300 dark:border-slate-700 focus:border-emerald-500 focus:ring-emerald-500/20';
+        if (reveal) {
+          inputBorder = isCorrect
+            ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-900/20 text-emerald-900 dark:text-emerald-200'
+            : 'border-rose-500 bg-rose-50/70 dark:bg-rose-900/20 text-rose-900 dark:text-rose-200';
+        }
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30">
+            <label class="block text-sm font-medium text-slate-800 dark:text-slate-200 mb-2">${inp.label}</label>
+            <input type="text" ${disabledAttr}
+              value="${escapeHtml(val)}"
+              placeholder="${inp.placeholder}"
+              oninput="inputShort('${q.id}', '${inp.key}', this.value)"
+              onkeydown="if(event.key==='Enter' && state.mode==='practice'){ checkShort('${q.id}'); }"
+              class="w-full sm:w-72 px-3.5 py-2 rounded-xl border text-sm font-semibold bg-white dark:bg-slate-900 outline-none focus:ring-2 transition ${inputBorder}" />
+            ${reveal ? `
+              <div class="mt-2.5 text-xs sm:text-sm">
+                <span class="font-bold ${isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                  ${isCorrect ? '✓ Chính xác!' : `✗ Đáp án đúng: ${inp.displayAnswer}`}
+                </span>
+                <p class="text-slate-600 dark:text-slate-300 mt-1">${inp.explanation}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const checkBtnHtml = state.mode === 'practice' ? `
+        <div class="mt-3 flex items-center gap-2">
+          <button type="button" onclick="checkShort('${q.id}')"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+            Kiểm tra đáp án
+          </button>
+        </div>
+      ` : '';
+
+      return `
+        <article id="q-${q.id}" class="scroll-mt-28 bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-bold bg-cyan-50 dark:bg-cyan-900/40 text-cyan-700 dark:text-cyan-300 border border-cyan-200/70 dark:border-cyan-800">
+              Phần III (Trả lời ngắn) • Câu ${q.num}
+            </span>
+          </div>
+          <p class="text-[15px] sm:text-base font-medium text-slate-900 dark:text-white leading-relaxed">${q.text}</p>
+          <div class="mt-4 space-y-3">
+            ${inputsHtml}
+          </div>
+          ${checkBtnHtml}
+        </article>
+      `;
+    }
+
+    function renderNavigationGrids() {
+      const ordered = getOrderedQuestions();
+      const groups = [
+        { key: 'part1', label: 'Phần I (40 câu)' },
+        { key: 'part2', label: 'Phần II (6 câu Đ/S)' },
+        { key: 'part3', label: 'Phần III (8 câu TLN)' }
+      ];
+
+      const buildHtml = (isMobile) => groups.map(g => {
+        const items = ordered.filter(q => q.part === g.key);
+        const buttons = items.map(q => {
+          const st = getQuestionStatus(q);
+          let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+          if (st === 'answered') cls = 'bg-sky-500 text-white shadow-sm';
+          else if (st === 'correct') cls = 'bg-emerald-500 text-white shadow-sm';
+          else if (st === 'wrong') cls = 'bg-rose-500 text-white shadow-sm';
+
+          return `<button onclick="jumpToQuestion('${q.id}', ${isMobile})" class="h-8 rounded-lg text-xs font-bold transition ${cls}">${q.num}</button>`;
+        }).join('');
+
+        return `
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">${g.label}</p>
+            <div class="grid grid-cols-6 gap-1.5">${buttons}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('desktopNavGrid').innerHTML = buildHtml(false);
+      document.getElementById('mobileNavGrid').innerHTML = buildHtml(true);
+    }
+
+    function renderProgressAndBanner() {
+      const total = RAW_QUESTIONS.length;
+      const answeredCount = RAW_QUESTIONS.filter(q => isQuestionAnswered(q)).length;
+      const pct = Math.round((answeredCount / total) * 100);
+
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressText').textContent = `${answeredCount} / ${total} câu`;
+      document.getElementById('sidebarStats').textContent = `${answeredCount}/${total}`;
+
+      const banner = document.getElementById('examResultBanner');
+      if (state.mode === 'exam' && state.examSubmitted) {
+        let correctCount = 0;
+        let p1Correct = 0, p2Correct = 0, p3Correct = 0;
+        RAW_QUESTIONS.forEach(q => {
+          if (getQuestionStatus(q) === 'correct') {
+            correctCount++;
+            if (q.part === 'part1') p1Correct++;
+            if (q.part === 'part2') p2Correct++;
+            if (q.part === 'part3') p3Correct++;
+          }
+        });
+        document.getElementById('resultScoreText').textContent = `Hoàn thành: Đúng ${correctCount} / ${total} câu (${Math.round(correctCount / total * 100)}%)`;
+        document.getElementById('resultDetailText').textContent = `Phần I: ${p1Correct}/40 • Phần II: ${p2Correct}/6 • Phần III: ${p3Correct}/8 • Thời gian: ${formatTime(state.elapsedSeconds)}`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 7. USER INTERACTIONS
+    // =========================================================================
+    function selectMcq(qId, optIdx) {
+      if (state.mode === 'exam' && state.examSubmitted) return;
+      state.answers[qId] = optIdx;
+      saveState();
+      renderQuestions();
+      renderNavigationGrids();
+      renderProgressAndBanner();
+    }
+
+    function selectTf(qId, key, val) {
+      if (state.mode === 'exam' && state.examSubmitted) return;
+      if (!state.answers[qId]) state.answers[qId] = {};
+      state.answers[qId][key] = val;
+      saveState();
+      renderQuestions();
+      renderNavigationGrids();
+      renderProgressAndBanner();
+    }
+
+    function inputShort(qId, key, val) {
+      if (state.mode === 'exam' && state.examSubmitted) return;
+      if (!state.answers[qId]) state.answers[qId] = {};
+      state.answers[qId][key] = val;
+      // Reset checked state when editing in practice mode
+      if (state.checked[qId]) delete state.checked[qId];
+      saveState();
+      renderNavigationGrids();
+      renderProgressAndBanner();
+    }
+
+    function checkShort(qId) {
+      state.checked[qId] = true;
+      saveState();
+      renderQuestions();
+      renderNavigationGrids();
+      renderProgressAndBanner();
+    }
+
+    function setMode(mode) {
+      if (state.mode === mode) return;
+      state.mode = mode;
+      saveState();
+      renderAll();
+      showToast(mode === 'practice' ? 'Đã chuyển sang chế độ Ôn tập (Xem đáp án ngay)' : 'Đã chuyển sang chế độ Thi thử (Chấm điểm cuối giờ)');
+    }
+
+    function setFilter(filter) {
+      state.filter = filter;
+      saveState();
+      renderFilterButtons();
+      renderQuestions();
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyDarkMode();
+    }
+
+    function shuffleQuestions() {
+      const parts = ['part1', 'part2', 'part3'];
+      const newOrder = [];
+      parts.forEach(p => {
+        const ids = RAW_QUESTIONS.filter(q => q.part === p).map(q => q.id);
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [ids[i], ids[j]] = [ids[j], ids[i]];
+        }
+        newOrder.push(...ids);
+      });
+      state.order = newOrder;
+      saveState();
+      renderQuestions();
+      renderNavigationGrids();
+      showToast('Đã trộn ngẫu nhiên thứ tự câu hỏi trong từng phần!');
+    }
+
+    function jumpToQuestion(qId, closeDrawer) {
+      if (closeDrawer) toggleMobileDrawer(false);
+      // If current filter hides the question, switch filter to 'all'
+      const el = document.getElementById(`q-${qId}`);
+      if (!el) {
+        state.filter = 'all';
+        saveState();
+        renderFilterButtons();
+        renderQuestions();
+      }
+      setTimeout(() => {
+        const target = document.getElementById(`q-${qId}`);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 30);
+    }
+
+    function toggleMobileDrawer(show) {
+      document.getElementById('mobileDrawer').classList.toggle('hidden', !show);
+    }
+
+    // =========================================================================
+    // 8. CUSTOM MODAL & TOAST
+    // =========================================================================
+    function openConfirmModal(action) {
+      pendingModalAction = action;
+      const modal = document.getElementById('confirmModal');
+      const title = document.getElementById('modalTitle');
+      const msg = document.getElementById('modalMessage');
+      const btn = document.getElementById('modalConfirmBtn');
+
+      if (action === 'reset') {
+        title.textContent = 'Làm lại từ đầu?';
+        msg.textContent = 'Toàn bộ câu trả lời hiện tại và thời gian làm bài sẽ bị xóa để bạn bắt đầu lại.';
+        btn.textContent = 'Xóa & Làm lại';
+        btn.className = 'px-4 py-2 rounded-xl text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 transition';
+      } else if (action === 'submit') {
+        const answeredCount = RAW_QUESTIONS.filter(q => isQuestionAnswered(q)).length;
+        title.textContent = 'Nộp bài thi thử?';
+        msg.textContent = `Bạn đã làm ${answeredCount}/${RAW_QUESTIONS.length} câu. Sau khi nộp bài, hệ thống sẽ chấm điểm và hiển thị đáp án chi tiết.`;
+        btn.textContent = 'Nộp bài ngay';
+        btn.className = 'px-4 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition';
+      }
+
+      btn.onclick = executeModalAction;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingModalAction = null;
+    }
+
+    function executeModalAction() {
+      if (pendingModalAction === 'reset') {
+        state.answers = {};
+        state.checked = {};
+        state.examSubmitted = false;
+        state.elapsedSeconds = 0;
+        if (state.filter === 'wrong') state.filter = 'all';
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Đã đặt lại toàn bộ bài làm!');
+      } else if (pendingModalAction === 'submit') {
+        state.examSubmitted = true;
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Đã nộp bài và chấm điểm thành công!');
+      }
+      closeConfirmModal();
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+        toast.classList.remove('opacity-100');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
