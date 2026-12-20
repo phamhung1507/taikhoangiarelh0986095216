@@ -808,7 +808,7 @@
         text: 'Ở một loài chim, allele B (lông vằn) trội hoàn toàn so với allele b (lông trơn) nằm trên vùng không tương đồng của nhiễm sắc thể giới tính Z. Cho phép lai P: ♂ Z<sup>B</sup>Z<sup>b</sup> × ♀ Z<sup>b</sup>W. Biết không xảy ra đột biến. Theo lí thuyết, trong tổng số cá thể F<sub>1</sub> tỉ lệ chim mái lông vằn chiếm bao nhiêu phần trăm?',
         inputs: [
           {
-            key: 'v1', label: 'Tỉ lệ (%)', placeholder: 'VD: 25',
+            key: 'v1', label: 'Tỉ lệ (%)', placeholder: 'VD: cai l',
             accepted: ['25'],
             displayAnswer: '25%',
             explanation: 'F<sub>1</sub> gồm: 1/4 Z<sup>B</sup>Z<sup>b</sup> : 1/4 Z<sup>b</sup>Z<sup>b</sup> : 1/4 Z<sup>B</sup>W : 1/4 Z<sup>b</sup>W ⇒ chim mái lông vằn (Z<sup>B</sup>W) chiếm 1/4 = 25%.'
@@ -820,7 +820,7 @@
         text: 'Ở ruồi giấm, allele D (mắt đỏ) trội hoàn toàn so với allele d (mắt trắng) nằm trên vùng không tương đồng của nhiễm sắc thể giới tính X (không xảy ra đột biến). Thực hiện phép lai P: X<sup>D</sup>X<sup>d</sup> × X<sup>D</sup>Y. Theo lí thuyết, trong tổng số ruồi F<sub>1</sub> tỉ lệ ruồi cái mắt đỏ chiếm bao nhiêu phần trăm?',
         inputs: [
           {
-            key: 'v1', label: 'Tỉ lệ (%)', placeholder: 'VD: 50',
+            key: 'v1', label: 'Tỉ lệ (%)', placeholder: 'VD: nhap dap an',
             accepted: ['50'],
             displayAnswer: '50%',
             explanation: 'F<sub>1</sub> gồm: 1/4 X<sup>D</sup>X<sup>D</sup> : 1/4 X<sup>D</sup>X<sup>d</sup> : 1/4 X<sup>D</sup>Y : 1/4 X<sup>d</sup>Y ⇒ ruồi cái mắt đỏ = 2/4 = 50%.'
@@ -832,13 +832,13 @@
         text: `Một cơ thể có kiểu gene ${G('BD','bd')}:`,
         inputs: [
           {
-            key: 'v1', label: 'TH 1: Tần số hoán vị gene giữa 2 gene B và D là 40%. Tỉ lệ giao tử Bd là bao nhiêu phần trăm?', placeholder: 'VD: 20',
+            key: 'v1', label: 'TH 1: Tần số hoán vị gene giữa 2 gene B và D là 40%. Tỉ lệ giao tử Bd là bao nhiêu phần trăm?', placeholder: 'VD: 100000000',
             accepted: ['20'],
             displayAnswer: '20%',
             explanation: '<u>Bd</u> là giao tử hoán vị = f / 2 = 40% / 2 = 20%.'
           },
           {
-            key: 'v2', label: 'TH 2: Cho biết hai gene B và D cùng nằm trên một cặp NST và cách nhau 30 cM. Cơ thể trên giảm phân bình thường tạo loại giao tử bd với tỉ lệ bao nhiêu phần trăm?', placeholder: 'VD: 35',
+            key: 'v2', label: 'TH 2: Cho biết hai gene B và D cùng nằm trên một cặp NST và cách nhau 30 cM. Cơ thể trên giảm phân bình thường tạo loại giao tử bd với tỉ lệ bao nhiêu phần trăm?', placeholder: 'VD: 12',
             accepted: ['35'],
             displayAnswer: '35%',
             explanation: 'Khoảng cách 30 cM ⇒ f = 30%. <u>bd</u> là giao tử liên kết = (100% - 30%) / 2 = 35%.'
@@ -850,7 +850,7 @@
         text: 'Bệnh mù màu đỏ – lục ở người do allele lặn m nằm trên vùng không tương đồng của nhiễm sắc thể giới tính X quy định, allele trội M quy định nhìn màu bình thường. Một cặp vợ chồng đều nhìn màu bình thường; người vợ có bố bị mù màu, người chồng có em trai bị mù màu. Xác suất để cặp vợ chồng này sinh con đầu lòng là con trai bị mù màu là bao nhiêu phần trăm?',
         inputs: [
           {
-            key: 'v1', label: 'Xác suất (%)', placeholder: 'VD: 25',
+            key: 'v1', label: 'Xác suất (%)', placeholder: 'VD: dap an',
             accepted: ['25'],
             displayAnswer: '25%',
             explanation: 'Vợ bình thường có bố mù màu ⇒ X<sup>M</sup>X<sup>m</sup>; Chồng bình thường ⇒ X<sup>M</sup>Y. Phép lai X<sup>M</sup>X<sup>m</sup> × X<sup>M</sup>Y cho xác suất con trai bị mù màu (X<sup>m</sup>Y) = 1/4 = 25%.'
@@ -862,7 +862,7 @@
         text: 'Bệnh bạch tạng ở người do allele lặn a nằm trên nhiễm sắc thể thường quy định, allele trội A quy định bình thường. Một người đàn ông bình thường có bố bị bạch tạng kết hôn với một người phụ nữ bình thường có chị gái bị bạch tạng (bố mẹ của người phụ nữ đều bình thường). Biết không xảy ra đột biến, xác suất để cặp vợ chồng này sinh một người con đầu lòng là con gái bị bạch tạng là bao nhiêu phần trăm? (Làm tròn kết quả đến hàng phần mười).',
         inputs: [
           {
-            key: 'v1', label: 'Xác suất (%)', placeholder: 'VD: 8.3 hoặc 8,3',
+            key: 'v1', label: 'Xác suất (%)', placeholder: 'VD: mua meitu gia re nhan hung',
             accepted: ['8.3'],
             displayAnswer: '8,3%',
             explanation: 'Chồng bình thường có bố aa ⇒ Aa. Vợ bình thường có chị gái aa và bố mẹ bình thường ⇒ tỉ lệ kiểu gene vợ là (1/3 AA : 2/3 Aa). Xác suất sinh con gái bị bạch tạng = 1/2 (gái) × 2/3 (vợ Aa) × 1/4 (aa) = 1/12 ≈ 8,3%.'
